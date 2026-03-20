@@ -1,5 +1,6 @@
 /dispatch/
 /dispatch-kt/
+/dispatch-go/
 
 # macOS
 .DS_Store
@@ -14,3 +15,4 @@
 
 # local notes
 codex_resume_for_kotlin.txt
+codex_resume_for_rust_or_go.txt
