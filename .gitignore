@@ -1,0 +1,16 @@
+/dispatch/
+/dispatch-kt/
+
+# macOS
+.DS_Store
+
+# local tooling noise
+.idea/
+.vscode/
+
+# transient logs and temp files
+*.log
+*.tmp
+
+# local notes
+codex_resume_for_kotlin.txt

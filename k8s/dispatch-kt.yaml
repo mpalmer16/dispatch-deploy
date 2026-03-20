@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dispatch-kt
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dispatch-kt
+  template:
+    metadata:
+      labels:
+        app: dispatch-kt
+    spec:
+      initContainers:
+        - name: wait-for-dispatch-schema
+          image: postgres:16
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dispatch-secrets
+                  key: POSTGRES_PASSWORD
+          command:
+            - sh
+            - -c
+            - |
+              until psql -h postgres -U dispatch -d dispatch -tAc \
+                "SELECT to_regclass('public.dispatch_jobs');" | grep -qx dispatch_jobs; do
+                echo "waiting for postgres and dispatch_jobs schema"
+                sleep 2
+              done
+      containers:
+        - name: dispatch-kt
+          image: dispatch/dispatch-kt:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                secretKeyRef:
+                  name: dispatch-secrets
+                  key: KAFKA_BOOTSTRAP_SERVERS
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: dispatch-secrets
+                  key: SPRING_DATASOURCE_URL
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: dispatch-secrets
+                  key: SPRING_DATASOURCE_USERNAME
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dispatch-secrets
+                  key: SPRING_DATASOURCE_PASSWORD
+            - name: APP_LOG_LEVEL
+              value: INFO
