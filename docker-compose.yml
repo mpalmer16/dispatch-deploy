@@ -41,7 +41,7 @@ services:
   order-service:
     profiles: ["apps"]
     build:
-      context: ./dispatch
+      context: ./dispatch-rs
     container_name: dispatch-order-service
     environment:
       DATABASE_URL: postgres://dispatch:dispatch@postgres:5432/dispatch

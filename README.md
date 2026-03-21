@@ -9,7 +9,7 @@
 
 The application repos live alongside those shared assets:
 
-- `dispatch/` contains the Rust order API
+- `dispatch-rs/` contains the Rust order API
 - `dispatch-go/` contains the Go outbox relay
 - `dispatch-kt/` contains the Kotlin dispatch planning consumer
 
@@ -48,7 +48,7 @@ make k8s-teardown
 
 `make local-start` builds and starts the local application containers for:
 
-- `dispatch` as `order-service`
+- `dispatch-rs` as `order-service`
 - `dispatch-go`
 - `dispatch-kt`
 

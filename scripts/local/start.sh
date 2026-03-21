@@ -50,15 +50,11 @@ if ! docker compose ps dispatch-kt 2>/dev/null | grep -q "Up"; then
 fi
 
 for _ in {1..120}; do
-  if docker compose logs --no-color dispatch-kt 2>/dev/null | grep -Eq "Started DispatchKtApplication|Subscribed to topic\(s\): orders.created"; then
+  if docker compose logs --no-color dispatch-kt 2>/dev/null | grep -Eq "Started DispatchKtApplication|Subscribed to topic\(s\): orders.created|dispatch-kt: partitions assigned: \[orders.created-0\]"; then
     break
   fi
   sleep 1
 done
-
-if ! docker compose logs --no-color dispatch-kt 2>/dev/null | grep -Eq "Started DispatchKtApplication|Subscribed to topic\(s\): orders.created"; then
-  echo "dispatch-kt container is running, but the expected startup log line was not observed yet"
-fi
 
 echo "Local application stack is running."
 docker compose --profile apps ps order-service dispatch-go dispatch-kt

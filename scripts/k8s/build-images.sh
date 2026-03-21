@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 echo "Building order-service image..."
-docker build -t dispatch/order-service:dev "$ROOT_DIR/dispatch"
+docker build -t dispatch-rs/order-service:dev "$ROOT_DIR/dispatch-rs"
 
 echo "Building dispatch-go image..."
 docker build -t dispatch/dispatch-go:dev "$ROOT_DIR/dispatch-go"

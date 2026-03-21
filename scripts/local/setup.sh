@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-RUST_DIR="$ROOT_DIR/dispatch"
+RUST_DIR="$ROOT_DIR/dispatch-rs"
 KAFKA_CONTAINER="dispatch-kafka"
 POSTGRES_CONTAINER="dispatch-postgres"
 TOPIC_NAME="orders.created"

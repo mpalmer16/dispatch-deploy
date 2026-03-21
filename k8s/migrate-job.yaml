@@ -9,7 +9,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: migrate
-          image: dispatch/order-service:dev
+          image: dispatch-rs/order-service:dev
           imagePullPolicy: IfNotPresent
           command: ["/app/migrate"]
           env:

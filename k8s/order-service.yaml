@@ -45,7 +45,7 @@ spec:
               done
       containers:
         - name: order-service
-          image: dispatch/order-service:dev
+          image: dispatch-rs/order-service:dev
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000

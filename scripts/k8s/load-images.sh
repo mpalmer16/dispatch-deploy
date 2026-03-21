@@ -9,7 +9,7 @@ if [[ -z "${NODE_NAMES}" ]]; then
 fi
 
 IMAGES=(
-  "dispatch/order-service:dev"
+  "dispatch-rs/order-service:dev"
   "dispatch/dispatch-go:dev"
   "dispatch/dispatch-kt:dev"
   "postgres:16"
