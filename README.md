@@ -28,6 +28,9 @@ The root `Makefile` is the main entrypoint for the workspace:
 
 ```bash
 make local-setup
+make local-start
+make local-status
+make local-logs
 make local-verify
 make local-down
 make k8s-build
@@ -89,5 +92,20 @@ make local-logs
 ## Kubernetes
 
 The `k8s/` directory contains the current cluster manifests and helper scripts used by the root `Makefile`.
+
+The parent repo supports the full cluster flow directly:
+
+```bash
+make k8s-build
+make k8s-deploy
+make k8s-verify
+```
+
+To inspect the deployed applications:
+
+```bash
+make k8s-status
+make k8s-logs
+```
 
 For cluster-specific details, see [k8s/README.md](/Users/mpalmer/Documents/Development/rust/dispatch-work/k8s/README.md).

@@ -10,6 +10,7 @@ fi
 
 IMAGES=(
   "dispatch/order-service:dev"
+  "dispatch/dispatch-go:dev"
   "dispatch/dispatch-kt:dev"
   "postgres:16"
   "apache/kafka:3.9.1"

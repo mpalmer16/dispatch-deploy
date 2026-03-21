@@ -12,6 +12,7 @@ kubectl wait --for=condition=ready pod -l app=kafka -n "$NAMESPACE" --timeout=18
 kubectl wait --for=condition=complete job/kafka-topic-init -n "$NAMESPACE" --timeout=180s
 kubectl wait --for=condition=complete job/dispatch-migrate -n "$NAMESPACE" --timeout=180s
 kubectl wait --for=condition=available deployment/order-service -n "$NAMESPACE" --timeout=180s
+kubectl wait --for=condition=available deployment/dispatch-go -n "$NAMESPACE" --timeout=180s
 kubectl wait --for=condition=available deployment/dispatch-kt -n "$NAMESPACE" --timeout=180s
 
 echo "Kubernetes deployment is ready."

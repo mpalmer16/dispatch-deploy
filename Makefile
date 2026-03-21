@@ -47,7 +47,7 @@ k8s-deploy: ## Apply Kubernetes manifests and wait for the stack to become ready
 k8s-redeploy: ## Rebuild images and restart Kubernetes app deployments
 	$(K8S_SCRIPTS_DIR)/redeploy.sh
 
-k8s-verify: ## Publish a cluster Kafka event and verify dispatch_jobs
+k8s-verify: ## Create an order through order-service and verify the full cluster event flow
 	$(K8S_SCRIPTS_DIR)/verify.sh
 
 k8s-status: ## Show Kubernetes resources in the dispatch namespace
@@ -55,6 +55,7 @@ k8s-status: ## Show Kubernetes resources in the dispatch namespace
 
 k8s-logs: ## Show application logs in the dispatch namespace
 	kubectl logs deployment/order-service -n $(NAMESPACE)
+	kubectl logs deployment/dispatch-go -n $(NAMESPACE)
 	kubectl logs deployment/dispatch-kt -n $(NAMESPACE)
 
 k8s-port-forward: ## Expose order-service on localhost:3000

@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dispatch-go
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dispatch-go
+  template:
+    metadata:
+      labels:
+        app: dispatch-go
+    spec:
+      initContainers:
+        - name: wait-for-kafka
+          image: apache/kafka:3.9.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              until /opt/kafka/bin/kafka-topics.sh --list --bootstrap-server kafka:9092 >/dev/null 2>&1; do
+                echo "waiting for kafka"
+                sleep 2
+              done
+        - name: wait-for-outbox-schema
+          image: postgres:16
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dispatch-secrets
+                  key: POSTGRES_PASSWORD
+          command:
+            - sh
+            - -c
+            - |
+              until psql -h postgres -U dispatch -d dispatch -tAc \
+                "SELECT to_regclass('public.order_outbox');" | grep -qx order_outbox; do
+                echo "waiting for postgres and order_outbox schema"
+                sleep 2
+              done
+      containers:
+        - name: dispatch-go
+          image: dispatch/dispatch-go:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: dispatch-secrets
+                  key: DATABASE_URL
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                secretKeyRef:
+                  name: dispatch-secrets
+                  key: KAFKA_BOOTSTRAP_SERVERS
+            - name: KAFKA_TOPIC
+              value: orders.created
+            - name: POLL_INTERVAL
+              value: 2s
+            - name: BATCH_SIZE
+              value: "10"

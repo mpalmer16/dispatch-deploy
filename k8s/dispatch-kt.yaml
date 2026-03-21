@@ -13,6 +13,17 @@ spec:
         app: dispatch-kt
     spec:
       initContainers:
+        - name: wait-for-kafka
+          image: apache/kafka:3.9.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              until /opt/kafka/bin/kafka-topics.sh --list --bootstrap-server kafka:9092 >/dev/null 2>&1; do
+                echo "waiting for kafka"
+                sleep 2
+              done
         - name: wait-for-dispatch-schema
           image: postgres:16
           imagePullPolicy: IfNotPresent

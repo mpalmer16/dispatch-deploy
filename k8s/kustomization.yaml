@@ -9,4 +9,5 @@ resources:
   - topic-job.yaml
   - migrate-job.yaml
   - order-service.yaml
+  - dispatch-go.yaml
   - dispatch-kt.yaml
