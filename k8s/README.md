@@ -1,6 +1,6 @@
 # Dispatch Kubernetes
 
-This directory contains a minimal local-cluster deployment for the dispatch stack:
+This directory contains the Kubernetes manifests for the local dispatch cluster:
 
 - PostgreSQL
 - Kafka
@@ -9,9 +9,11 @@ This directory contains a minimal local-cluster deployment for the dispatch stac
 - a Kafka topic init job
 - a database migration job
 
+Operational helper scripts for the cluster live in `../scripts/k8s/`.
+
 ## Parent Workflow
 
-Use the parent repo commands instead of calling the individual steps directly:
+Use the parent repo `Makefile` instead of calling the helper scripts directly:
 
 ```bash
 make k8s-build
