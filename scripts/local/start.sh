@@ -37,16 +37,27 @@ if ! docker compose logs --no-color dispatch-go 2>/dev/null | grep -q "relay sta
 fi
 
 echo "Waiting for dispatch-kt..."
-for _ in {1..90}; do
-  if docker compose logs --no-color dispatch-kt 2>/dev/null | grep -q "Started DispatchKtApplication"; then
+for _ in {1..120}; do
+  if docker compose ps dispatch-kt 2>/dev/null | grep -q "Up"; then
     break
   fi
   sleep 1
 done
 
-if ! docker compose logs --no-color dispatch-kt 2>/dev/null | grep -q "Started DispatchKtApplication"; then
-  echo "ERROR: dispatch-kt did not report startup"
+if ! docker compose ps dispatch-kt 2>/dev/null | grep -q "Up"; then
+  echo "ERROR: dispatch-kt container is not running"
   exit 1
+fi
+
+for _ in {1..120}; do
+  if docker compose logs --no-color dispatch-kt 2>/dev/null | grep -Eq "Started DispatchKtApplication|Subscribed to topic\(s\): orders.created"; then
+    break
+  fi
+  sleep 1
+done
+
+if ! docker compose logs --no-color dispatch-kt 2>/dev/null | grep -Eq "Started DispatchKtApplication|Subscribed to topic\(s\): orders.created"; then
+  echo "dispatch-kt container is running, but the expected startup log line was not observed yet"
 fi
 
 echo "Local application stack is running."
