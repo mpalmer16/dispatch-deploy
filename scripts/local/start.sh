@@ -5,6 +5,9 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 cd "$ROOT_DIR"
 
+echo "Ensuring local infrastructure, topics, and migrations are ready..."
+"$ROOT_DIR/scripts/local/setup.sh"
+
 docker compose --profile apps up -d --build order-service dispatch-go dispatch-kt
 
 echo "Waiting for order-service..."
