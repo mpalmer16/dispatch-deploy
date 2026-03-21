@@ -43,7 +43,13 @@ make k8s-teardown
 
 `make local-setup` starts Docker infrastructure, creates Kafka topics, and runs the Rust SQL migrations for both the main and test databases.
 
-`make local-verify` currently verifies the Kafka-to-Kotlin leg directly by publishing a fresh `orders.created` event and checking `dispatch_jobs`.
+`make local-start` builds and starts the local application containers for:
+
+- `dispatch` as `order-service`
+- `dispatch-go`
+- `dispatch-kt`
+
+`make local-verify` creates an order through the Rust API and verifies the full local flow through the outbox relay and Kotlin consumer.
 
 The parent repo is organized like this:
 
@@ -56,39 +62,28 @@ The parent repo is organized like this:
 
 ## Local End-to-End Flow
 
-For the full outbox-based flow, start the applications from their own repos after `make local-setup`.
-
-Rust API:
+The parent repo now supports the full local flow directly:
 
 ```bash
-cd dispatch
-cargo run -p order-service
+make local-setup
+make local-start
+make local-verify
 ```
 
-Go relay:
-
-```bash
-cd dispatch-go
-DATABASE_URL=postgres://dispatch:dispatch@localhost:5432/dispatch \
-KAFKA_BOOTSTRAP_SERVERS=localhost:9092 \
-KAFKA_TOPIC=orders.created \
-go run ./cmd/relay
-```
-
-Kotlin consumer:
-
-```bash
-cd dispatch-kt
-./gradlew bootRun
-```
-
-Create an order with a fresh idempotency key:
+To create an order manually against the local stack:
 
 ```bash
 curl -X POST http://localhost:3000/orders \
   -H "content-type: application/json" \
   -H "Idempotency-Key: local-test-$(date +%s)" \
   -d '{"customer_id":"customer-local-1","total_cents":4999}'
+```
+
+To inspect the local app containers:
+
+```bash
+make local-status
+make local-logs
 ```
 
 ## Kubernetes

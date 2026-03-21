@@ -7,7 +7,7 @@ NAMESPACE := dispatch
 .DEFAULT_GOAL := help
 
 .PHONY: help
-.PHONY: local-setup local-verify local-down
+.PHONY: local-setup local-start local-stop local-status local-logs local-verify local-down
 .PHONY: k8s-build k8s-load k8s-deploy k8s-redeploy k8s-verify k8s-status k8s-logs k8s-port-forward k8s-teardown
 
 help: ## Show available workspace commands
@@ -16,11 +16,24 @@ help: ## Show available workspace commands
 local-setup: ## Start local infra, run migrations, and create Kafka topic
 	$(LOCAL_SCRIPTS_DIR)/setup.sh
 
-local-verify: ## Publish a fresh local Kafka event and verify dispatch_jobs
+local-start: ## Build and start the local application containers
+	$(LOCAL_SCRIPTS_DIR)/start.sh
+
+local-stop: ## Stop the local application containers
+	$(LOCAL_SCRIPTS_DIR)/stop.sh
+
+local-status: ## Show the status of the local application containers
+	$(LOCAL_SCRIPTS_DIR)/status.sh
+
+local-logs: ## Show recent logs for the local application containers
+	$(LOCAL_SCRIPTS_DIR)/logs.sh
+
+local-verify: ## Create an order through Rust and verify the full local event flow
 	$(LOCAL_SCRIPTS_DIR)/verify-flow.sh
 
-local-down: ## Stop local Docker services and remove volumes
-	cd $(ROOT) && docker compose down -v
+local-down: ## Stop local app processes, then stop Docker services and remove volumes
+	$(LOCAL_SCRIPTS_DIR)/stop.sh
+	cd $(ROOT) && docker compose --profile apps down -v
 
 k8s-build: ## Build application images and load them into the local cluster
 	$(K8S_SCRIPTS_DIR)/build-images.sh

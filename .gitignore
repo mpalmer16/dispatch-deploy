@@ -12,6 +12,7 @@
 # transient logs and temp files
 *.log
 *.tmp
+.local/
 
 # local notes
 codex_resume_for_kotlin.txt
