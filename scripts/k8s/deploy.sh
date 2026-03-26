@@ -5,6 +5,8 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 K8S_DIR="$ROOT_DIR/k8s"
 NAMESPACE="dispatch"
 
+"$ROOT_DIR/scripts/k8s/build-images.sh"
+
 kubectl apply -k "$K8S_DIR"
 
 kubectl wait --for=condition=ready pod -l app=postgres -n "$NAMESPACE" --timeout=180s

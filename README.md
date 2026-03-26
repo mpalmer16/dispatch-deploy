@@ -5,7 +5,7 @@
 - local infrastructure setup with Docker Compose
 - shared workflow scripts under `scripts/`
 - Kubernetes manifests under `k8s/`
-- a root `Makefile` for common workspace commands
+- a root `justfile` for common workspace commands
 
 The application repos live alongside those shared assets:
 
@@ -24,35 +24,37 @@ The current local flow looks like this:
 
 ## Root Commands
 
-The root `Makefile` is the main entrypoint for the workspace:
+The root `justfile` is the main entrypoint for the workspace:
 
 ```bash
-make local-setup
-make local-start
-make local-status
-make local-logs
-make local-verify
-make local-down
-make k8s-build
-make k8s-load
-make k8s-deploy
-make k8s-redeploy
-make k8s-verify
-make k8s-status
-make k8s-logs
-make k8s-port-forward
-make k8s-teardown
+just local-setup
+just local-start
+just local-stop
+just local-status
+just local-logs
+just local-verify
+just local-down
+just k8s-build
+just k8s-load
+just k8s-deploy
+just k8s-redeploy
+just k8s-dev
+just k8s-verify
+just k8s-status
+just k8s-logs
+just k8s-port-forward
+just k8s-teardown
 ```
 
-`make local-setup` starts Docker infrastructure, creates Kafka topics, and runs the Rust SQL migrations for both the main and test databases.
+`just local-setup` starts Docker infrastructure, creates Kafka topics, and runs the Rust SQL migrations for both the main and test databases.
 
-`make local-start` builds and starts the local application containers for:
+`just local-start` builds and starts the local application containers for:
 
 - `dispatch-rs` as `order-service`
 - `dispatch-go`
 - `dispatch-kt`
 
-`make local-verify` creates an order through the Rust API and verifies the full local flow through the outbox relay and Kotlin consumer.
+`just local-verify` creates an order through the Rust API and verifies the full local flow through the outbox relay and Kotlin consumer.
 
 The parent repo is organized like this:
 
@@ -68,9 +70,9 @@ The parent repo is organized like this:
 The parent repo now supports the full local flow directly:
 
 ```bash
-make local-setup
-make local-start
-make local-verify
+just local-setup
+just local-start
+just local-verify
 ```
 
 To create an order manually against the local stack:
@@ -85,27 +87,30 @@ curl -X POST http://localhost:3000/orders \
 To inspect the local app containers:
 
 ```bash
-make local-status
-make local-logs
+just local-status
+just local-logs
 ```
 
 ## Kubernetes
 
-The `k8s/` directory contains the current cluster manifests and helper scripts used by the root `Makefile`.
+The `k8s/` directory contains the current cluster manifests and helper scripts used by the root `justfile`.
 
 The parent repo supports the full cluster flow directly:
 
 ```bash
-make k8s-build
-make k8s-deploy
-make k8s-verify
+just k8s-deploy
+just k8s-verify
 ```
 
 To inspect the deployed applications:
 
 ```bash
-make k8s-status
-make k8s-logs
+just k8s-status
+just k8s-logs
 ```
+
+`just k8s-deploy` now builds the application images, loads them into the local cluster, applies the manifests, and waits for the stack to become ready.
+
+`just k8s-dev` is a shorthand for a one-shot local rebuild and redeploy.
 
 For cluster-specific details, see [k8s/README.md](/Users/mpalmer/Documents/Development/rust/dispatch-work/k8s/README.md).
